@@ -290,15 +290,16 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
 
       <div class="pin-box" id="pin-setup-box">
         <div class="pin-label" id="pin-setup-label">🔐 본인 확인 숫자 4자리 PIN 설정<br><span style="font-size:11px; color:var(--sub); font-weight:500;">재로그인 및 타인 무단 공유 방지에 사용됩니다</span></div>
-        <input type="tel" inputmode="numeric" maxlength="4" class="pin-input" id="pin-set-input" placeholder="4자리" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+        <input type="tel" inputmode="numeric" maxlength="4" class="pin-input" id="pin-set-input" placeholder="PIN 0000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
       </div>
 
+      <div id="pay-legend" style="display:none; background:rgba(255,255,255,0.06); border:1px dashed var(--acc); border-radius:10px; padding:9px 10px; font-size:12.5px; color:#e2e8f0; line-height:1.55; margin-bottom:8px; text-align:left;"></div>
+      <div id="payment-method" style="margin-bottom:12px;"></div>
+      <div id="agreement" style="margin-bottom:16px;"></div>
       <div id="pay-guide-box" style="background:rgba(0,180,216,0.12); border:1px solid var(--acc); border-radius:10px; padding:10px; font-size:13px; color:#fff; font-weight:600; margin-bottom:12px; text-align:center;">
         💡 결제 수단을 선택한 뒤 약관 동의 후 아래 버튼을 누르세요
       </div>
       <div id="bank-box" style="display:none; background:rgba(255,200,0,0.10); border:1px solid var(--gold); border-radius:10px; padding:14px; font-size:14px; color:#fff; line-height:1.6; margin-bottom:12px;"></div>
-      <div id="payment-method" style="margin-bottom:12px;"></div>
-      <div id="agreement" style="margin-bottom:16px;"></div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn-buy" id="btn-price" onclick="requestPay()">⚡ 180일 패스 시작하기 (₩7,500)</button>
@@ -308,7 +309,7 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
       <a href="https://t.me/koreapass_help_bot" target="_blank" rel="noopener" class="code-toggle" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">💬 Telegram 문의 · Support · Поддержка · Hỗ trợ · Bantuan · सहायता · 客服</a>
       <div class="code-drawer" id="code-drawer" style="flex-wrap:wrap;">
         <input type="text" class="code-input" id="access-code-input" placeholder="KP1-UZ-XXXX-XXXX-XXXXXX" style="min-width:170px;">
-        <input type="tel" inputmode="numeric" maxlength="4" class="code-input" id="access-pin-input" placeholder="PIN 4자리" style="max-width:96px; text-align:center;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
+        <input type="tel" inputmode="numeric" maxlength="4" class="code-input" id="access-pin-input" placeholder="PIN 0000" style="max-width:96px; text-align:center;" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
         <button class="code-submit" id="btn-code-submit" onclick="redeemAccessCode()" style="padding:10px 16px;">복구</button>
       </div>
     </div>
@@ -993,6 +994,21 @@ function activatePassLocally(codeUsed) {
 
 function kpHit(ev){try{const k='kp_hit_'+ev;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');let src='';try{src=localStorage.getItem('koreapass_src')||'';}catch(e){}fetch('https://koreapass-payment-confirm.volcano-nukki-txvxjeuy.workers.dev/hit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ev:ev,lang:(typeof curLang!=='undefined'?curLang:''),src:src}),keepalive:true}).catch(()=>{});}catch(e){}}
 setTimeout(()=>kpHit('visit'),1500);
+// 11/29 토스 결제위젯이 한국어뿐 → 위젯 바로 위에 언어별 뜻풀이(기본 선택 «실시간 계좌이체»에 외국인이 막히지 않게)
+function kpPayLegend(){try{
+  const D={
+   en:"🇰🇷 The payment box below is in Korean:<br>• <b>신용·체크카드</b> = Credit / Debit card ← tap this to pay by card<br>• <b>실시간 계좌이체</b> = Korean bank account transfer (needs a Korean bank account)<br>• <b>pay</b> logos = Naver / Kakao / Toss Pay apps",
+   ru:"🇰🇷 Окно оплаты ниже на корейском:<br>• <b>신용·체크카드</b> = кредитная / дебетовая карта ← нажмите для оплаты картой<br>• <b>실시간 계좌이체</b> = перевод с корейского банковского счёта (нужен счёт в корейском банке)<br>• логотипы <b>pay</b> = приложения Naver / Kakao / Toss Pay",
+   uz:"🇰🇷 Pastdagi to'lov oynasi koreys tilida:<br>• <b>신용·체크카드</b> = kredit / debet karta ← karta bilan to'lash uchun shuni bosing<br>• <b>실시간 계좌이체</b> = Koreya bank hisobidan o'tkazma (Koreya bank hisobi kerak)<br>• <b>pay</b> logotiplari = Naver / Kakao / Toss Pay ilovalari",
+   vi:"🇰🇷 Khung thanh toán bên dưới bằng tiếng Hàn:<br>• <b>신용·체크카드</b> = Thẻ tín dụng / ghi nợ ← bấm vào đây để trả bằng thẻ<br>• <b>실시간 계좌이체</b> = Chuyển khoản từ tài khoản ngân hàng Hàn Quốc (cần tài khoản ngân hàng Hàn)<br>• logo <b>pay</b> = ứng dụng Naver / Kakao / Toss Pay",
+   id:"🇰🇷 Kotak pembayaran di bawah berbahasa Korea:<br>• <b>신용·체크카드</b> = Kartu kredit / debit ← ketuk ini untuk bayar dengan kartu<br>• <b>실시간 계좌이체</b> = Transfer dari rekening bank Korea (perlu rekening bank Korea)<br>• logo <b>pay</b> = aplikasi Naver / Kakao / Toss Pay",
+   ne:"🇰🇷 तलको भुक्तानी बक्स कोरियन भाषामा छ:<br>• <b>신용·체크카드</b> = क्रेडिट / डेबिट कार्ड ← कार्डबाट तिर्न यो थिच्नुहोस्<br>• <b>실시간 계좌이체</b> = कोरियन बैंक खाताबाट ट्रान्सफर (कोरियन बैंक खाता चाहिन्छ)<br>• <b>pay</b> लोगो = Naver / Kakao / Toss Pay एप",
+   zh:"🇰🇷 下方支付框为韩文：<br>• <b>신용·체크카드</b> = 信用卡 / 借记卡 ← 刷卡支付请点这里<br>• <b>실시간 계좌이체</b> = 韩国银行账户实时转账（需韩国银行账户）<br>• <b>pay</b> 图标 = Naver / Kakao / Toss Pay"};
+  const el=document.getElementById('pay-legend'); if(!el) return;
+  const L=(typeof curLang!=='undefined')?curLang:'ko';
+  if(D[L]){el.innerHTML=D[L];el.style.display='block';}else{el.style.display='none';}
+}catch(e){}}
+window.addEventListener('DOMContentLoaded',()=>setTimeout(kpPayLegend,60));
 function detectInitialLang() {
   const urlParams = new URLSearchParams(window.location.search);
   try { const sp = urlParams.get('src'); if (sp && !localStorage.getItem('koreapass_src')) localStorage.setItem('koreapass_src', sp); } catch (e) {}
@@ -1680,7 +1696,7 @@ function render() {
   const lockDescEl = document.getElementById('lock-desc');
   if (lockDescEl) lockDescEl.innerText = t.lockDesc;
   const payGuideBox = document.getElementById('pay-guide-box');
-  if (payGuideBox) payGuideBox.innerText = t.payGuide;
+  if (payGuideBox) { payGuideBox.innerText = t.payGuide; try { applyBankMode(); } catch (e) {} kpPayLegend(); }
   const btnPriceEl = document.getElementById('btn-price');
   if (btnPriceEl) btnPriceEl.innerText = t.btnToss;
   const codeToggleEl = document.getElementById('btn-code-toggle');
@@ -2228,7 +2244,7 @@ function checkUnlocked() {
     const lockDescEl = document.getElementById('lock-desc');
     if (lockDescEl) lockDescEl.innerText = t.lockDesc;
     const payGuideBox = document.getElementById('pay-guide-box');
-    if (payGuideBox) payGuideBox.innerText = t.payGuide;
+    if (payGuideBox) { payGuideBox.innerText = t.payGuide; try { applyBankMode(); } catch (e) {} kpPayLegend(); }
     const btnPriceEl = document.getElementById('btn-price');
     if (btnPriceEl) btnPriceEl.innerText = t.btnToss;
     const codeToggleEl = document.getElementById('btn-code-toggle');
