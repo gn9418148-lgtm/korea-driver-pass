@@ -1861,6 +1861,7 @@ function nextQ() {
 
   if (curIdx < curDB.length - 1) {
     curIdx++;
+    if (curMode === 'study' && !unlocked) { if (curIdx === 1) kpHit('q2'); else if (curIdx === 4) kpHit('q5'); }   // 11/29 무료 진행 셈
     saveStudyProgress();
     render();
   } else {
