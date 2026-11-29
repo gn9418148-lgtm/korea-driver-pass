@@ -246,6 +246,7 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
     <div class="explain" id="explain-box">
       <b id="explain-title">정답: 2번</b>
       <span id="explain-text"></span>
+      <button type="button" id="btn-exp-next" onclick="nextQ()" style="display:block; width:100%; margin-top:10px; background:var(--acc); color:#04131d; border:0; border-radius:9px; padding:10px 14px; font-size:14px; font-weight:800; cursor:pointer;"></button>
     </div>
   </div>
 
@@ -1230,7 +1231,8 @@ function renderPartSelector() {
   const bar = document.getElementById('part-selector-bar');
   const jumpBar = document.getElementById('jump-bar');
   if (!bar) return;
-  if (curMode !== 'study') {
+  const unlocked = isPassUnlocked();
+  if (curMode !== 'study' || !unlocked) {
     bar.style.display = 'none';
     if (jumpBar) jumpBar.style.display = 'none';
     return;
@@ -1244,7 +1246,6 @@ function renderPartSelector() {
     if (jb) jb.innerText = curLang === 'ko' ? '이동' : 'GO';
   }
   bar.innerHTML = '';
-  const unlocked = isPassUnlocked();
   const totalParts = Math.ceil(DB_STUDY.length / 100) || 10;
   for (let p = 1; p <= totalParts; p++) {
     const startQ = (p - 1) * 100 + 1;
@@ -1709,9 +1710,25 @@ function render() {
   document.getElementById('footer-content').innerHTML = t.footerText;
 
   const globalNum = item.id || ((curPart - 1) * 100 + curIdx + 1);
-  const partPrefix = (curMode === 'study') ? `[Part ${curPart}] ` : '';
-  document.getElementById('q-counter').innerText = `${partPrefix}${t.qPrefix} ${curIdx + 1} / ${curDB.length} (${t.totalLabel} ${globalNum}${t.numSuffix})`;
-  document.getElementById('bar-fill').style.width = `${((curIdx + 1) / curDB.length) * 100}%`;
+  const unlocked = isPassUnlocked();
+  const freeBadge = {
+    ko: `🎁 무료 체험 ${curIdx + 1} / ${FREE_LIMIT}`,
+    en: `🎁 Free Trial: Q ${curIdx + 1} / ${FREE_LIMIT}`,
+    vi: `🎁 Học thử miễn phí: Câu ${curIdx + 1} / ${FREE_LIMIT}`,
+    uz: `🎁 Bepul sinov: ${curIdx + 1} / ${FREE_LIMIT}`,
+    ne: `🎁 निःशुल्क परीक्षण: ${curIdx + 1} / ${FREE_LIMIT}`,
+    id: `🎁 Coba Gratis: ${curIdx + 1} / ${FREE_LIMIT}`,
+    ru: `🎁 Пробный тест: ${curIdx + 1} / ${FREE_LIMIT}`,
+    zh: `🎁 免费试做：第 ${curIdx + 1} / ${FREE_LIMIT} 题`
+  };
+  if (curMode === 'study' && !unlocked) {
+    document.getElementById('q-counter').innerText = freeBadge[curLang] || freeBadge.en;
+    document.getElementById('bar-fill').style.width = `${(Math.min(curIdx + 1, FREE_LIMIT) / FREE_LIMIT) * 100}%`;
+  } else {
+    const partPrefix = (curMode === 'study') ? `[Part ${curPart}] ` : '';
+    document.getElementById('q-counter').innerText = `${partPrefix}${t.qPrefix} ${curIdx + 1} / ${curDB.length} (${t.totalLabel} ${globalNum}${t.numSuffix})`;
+    document.getElementById('bar-fill').style.width = `${((curIdx + 1) / curDB.length) * 100}%`;
+  }
   document.getElementById('q-tag').innerText = `No.${globalNum} (${item.score}${t.ptText})`;
 
   const multiBadge = document.getElementById('multi-badge');
@@ -1805,6 +1822,8 @@ function render() {
     const ansStr = Array.isArray(item.answer) ? item.answer.join(', ') : item.answer;
     document.getElementById('explain-title').innerText = `${t.ansTitle}: ${ansStr}${t.numSuffix}`;
     document.getElementById('explain-text').innerText = item.explain[curLang] || item.explain.ko;
+    const expNextBtn = document.getElementById('btn-exp-next');
+    if (expNextBtn) expNextBtn.innerText = (curMode === 'study' && !unlocked && curIdx >= FREE_LIMIT - 1) ? `🔓 ${t.lockTitle}` : `${t.nextBtn} (${curIdx + 2} / ${(!unlocked && curMode === 'study') ? FREE_LIMIT : curDB.length})`;
   } else {
     expBox.style.display = 'none';
   }
@@ -1828,12 +1847,14 @@ function selectOpt(n) {
     answered[curIdx] = sel;
 
     if ((curMode === 'study' || curMode === 'wrong') && sel.length === req) {
+      if (curMode === 'study' && !isPassUnlocked() && curIdx === 0) kpHit('q2');
       const isCorrect = item.answer.every(a => sel.includes(a));
       if (curMode === 'study' && !isCorrect) saveWrongId(item.id);
       if (curMode === 'wrong' && isCorrect) removeWrongId(item.id);
     }
   } else {
     if ((curMode === 'study' || curMode === 'wrong') && answered[curIdx] !== undefined) return;
+    if (curMode === 'study' && !isPassUnlocked() && curIdx === 0) kpHit('q2');
     answered[curIdx] = n;
 
     if (curMode === 'study') {
@@ -1843,6 +1864,10 @@ function selectOpt(n) {
     }
   }
   render();
+  setTimeout(() => {
+    const expEl = document.getElementById('explain-box');
+    if (expEl && expEl.style.display === 'block') expEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 60);
 }
 
 function prevQ() {
@@ -1851,6 +1876,8 @@ function prevQ() {
     curIdx--;
     saveStudyProgress();
     render();
+    const qb = document.getElementById('main-q-box');
+    if (qb) qb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (curMode === 'study' && isPassUnlocked() && curPart > 1) {
     curPart--;
     const startIdx = (curPart - 1) * 100;
@@ -1880,6 +1907,8 @@ function nextQ() {
     if (curMode === 'study' && !unlocked) { if (curIdx === 1) kpHit('q2'); else if (curIdx === 4) kpHit('q5'); }   // 11/29 무료 진행 셈
     saveStudyProgress();
     render();
+    const qb = document.getElementById('main-q-box');
+    if (qb) qb.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else {
     const totalParts = Math.ceil(DB_STUDY.length / 100) || 10;
     if (curMode === 'study' && unlocked && curPart < totalParts) {
