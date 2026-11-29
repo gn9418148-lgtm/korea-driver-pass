@@ -216,12 +216,6 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
 
   <div id="latest-bank-note" style="text-align:center; font-size:12.5px; font-weight:700; color:var(--gold); margin-bottom:10px;"></div>
 
-  <div id="lang-guide-banner" style="display:none; position:relative; background:linear-gradient(135deg, rgba(0,180,216,0.15), rgba(19,34,56,0.9)); border:1.5px solid var(--acc); border-radius:14px; padding:13px 38px 13px 15px; margin-bottom:15px; font-size:13px; line-height:1.48; color:#fff; box-shadow:0 4px 16px rgba(0,0,0,0.25);">
-    <button onclick="closeGuideBanner()" style="position:absolute; right:10px; top:10px; background:transparent; border:0; color:var(--sub); font-size:17px; font-weight:700; cursor:pointer; line-height:1; padding:4px;">✕</button>
-    <div style="font-weight:800; color:var(--gold); margin-bottom:3px; font-size:13.5px;" id="guide-title"></div>
-    <div id="guide-desc" style="color:var(--text);"></div>
-  </div>
-
   <div class="q-box" id="main-q-box">
     <div class="q-head-row">
       <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -253,6 +247,12 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
   <div class="bottom-nav" id="main-bottom-nav">
     <button class="btn-nav" id="btn-prev" onclick="prevQ()">← 이전 문제</button>
     <button class="btn-nav primary" id="btn-next" onclick="nextQ()">다음 문제 →</button>
+  </div>
+
+  <div id="lang-guide-banner" style="display:none; position:relative; background:linear-gradient(135deg, rgba(0,180,216,0.15), rgba(19,34,56,0.9)); border:1.5px solid var(--acc); border-radius:14px; padding:13px 38px 13px 15px; margin-bottom:15px; font-size:13px; line-height:1.48; color:#fff; box-shadow:0 4px 16px rgba(0,0,0,0.25);">
+    <button onclick="closeGuideBanner()" style="position:absolute; right:10px; top:10px; background:transparent; border:0; color:var(--sub); font-size:17px; font-weight:700; cursor:pointer; line-height:1; padding:4px;">✕</button>
+    <div style="font-weight:800; color:var(--gold); margin-bottom:3px; font-size:13.5px;" id="guide-title"></div>
+    <div id="guide-desc" style="color:var(--text);"></div>
   </div>
 
   <div class="cta-lock" id="cta-lock-box">
