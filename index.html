@@ -316,7 +316,17 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
     </div>
   </div>
 
-  <div class="footer" id="footer-content"></div>
+    <div class="footer" id="footer-content"></div>
+  <div style="text-align:center;font-size:11.5px;color:var(--sub);margin:4px 0 10px;line-height:1.7;">
+    🌐 <a href="en/" style="color:var(--acc);text-decoration:none;margin:0 4px;">English Guide</a> ·
+    <a href="vi/" style="color:var(--acc);text-decoration:none;margin:0 4px;">Tiếng Việt</a> ·
+    <a href="uz/" style="color:var(--acc);text-decoration:none;margin:0 4px;">O'zbek</a> ·
+    <a href="ne/" style="color:var(--acc);text-decoration:none;margin:0 4px;">नेपाली</a> ·
+    <a href="id/" style="color:var(--acc);text-decoration:none;margin:0 4px;">Indonesia</a> ·
+    <a href="ru/" style="color:var(--acc);text-decoration:none;margin:0 4px;">Русский</a> ·
+    <a href="zh/" style="color:var(--acc);text-decoration:none;margin:0 4px;">中文</a> ·
+    <a href="ko/" style="color:var(--acc);text-decoration:none;margin:0 4px;">한국어 안내</a>
+  </div>
   <div class="biz-micro">
     솜사탕 · 대표 송애희 · 사업자 402-37-23073(간이·통신판매 신고면제) · 전남광주통합특별시 광산구 용아로 390, 2층 · 010-2448-9726 · bluesky-1224@naver.com<br>
     상품: 다국어 운전면허 학습 웹 180일 이용권 7,500원(1회 결제) · 배송 없음(결제 즉시 개통) · 환불: 미사용 7일 내 전액, 열람 개시 후 제한(전자상거래법 제17조②) · 신청: 위 이메일·전화(3영업일 내 처리)
@@ -998,13 +1008,13 @@ setTimeout(()=>kpHit('visit'),1500);
 // 11/29 토스 결제위젯이 한국어뿐 → 위젯 바로 위에 언어별 뜻풀이(기본 선택 «실시간 계좌이체»에 외국인이 막히지 않게)
 function kpPayLegend(){try{
   const D={
-   en:"🇰🇷 The payment box below is in Korean:<br>• <b>신용·체크카드</b> = Credit / Debit card ← tap this to pay by card<br>• <b>실시간 계좌이체</b> = Korean bank account transfer (needs a Korean bank account)<br>• <b>pay</b> logos = Naver / Kakao / Toss Pay apps",
-   ru:"🇰🇷 Окно оплаты ниже на корейском:<br>• <b>신용·체크카드</b> = кредитная / дебетовая карта ← нажмите для оплаты картой<br>• <b>실시간 계좌이체</b> = перевод с корейского банковского счёта (нужен счёт в корейском банке)<br>• логотипы <b>pay</b> = приложения Naver / Kakao / Toss Pay",
-   uz:"🇰🇷 Pastdagi to'lov oynasi koreys tilida:<br>• <b>신용·체크카드</b> = kredit / debet karta ← karta bilan to'lash uchun shuni bosing<br>• <b>실시간 계좌이체</b> = Koreya bank hisobidan o'tkazma (Koreya bank hisobi kerak)<br>• <b>pay</b> logotiplari = Naver / Kakao / Toss Pay ilovalari",
-   vi:"🇰🇷 Khung thanh toán bên dưới bằng tiếng Hàn:<br>• <b>신용·체크카드</b> = Thẻ tín dụng / ghi nợ ← bấm vào đây để trả bằng thẻ<br>• <b>실시간 계좌이체</b> = Chuyển khoản từ tài khoản ngân hàng Hàn Quốc (cần tài khoản ngân hàng Hàn)<br>• logo <b>pay</b> = ứng dụng Naver / Kakao / Toss Pay",
-   id:"🇰🇷 Kotak pembayaran di bawah berbahasa Korea:<br>• <b>신용·체크카드</b> = Kartu kredit / debit ← ketuk ini untuk bayar dengan kartu<br>• <b>실시간 계좌이체</b> = Transfer dari rekening bank Korea (perlu rekening bank Korea)<br>• logo <b>pay</b> = aplikasi Naver / Kakao / Toss Pay",
-   ne:"🇰🇷 तलको भुक्तानी बक्स कोरियन भाषामा छ:<br>• <b>신용·체크카드</b> = क्रेडिट / डेबिट कार्ड ← कार्डबाट तिर्न यो थिच्नुहोस्<br>• <b>실시간 계좌이체</b> = कोरियन बैंक खाताबाट ट्रान्सफर (कोरियन बैंक खाता चाहिन्छ)<br>• <b>pay</b> लोगो = Naver / Kakao / Toss Pay एप",
-   zh:"🇰🇷 下方支付框为韩文：<br>• <b>신용·체크카드</b> = 信用卡 / 借记卡 ← 刷卡支付请点这里<br>• <b>실시간 계좌이체</b> = 韩国银行账户实时转账（需韩国银行账户）<br>• <b>pay</b> 图标 = Naver / Kakao / Toss Pay"};
+   en:"🇰🇷 The payment box below is in Korean:<br>• <b>신용·체크카드</b> = Credit / Debit card (selected by default — tap your card logo below)<br>• <b>실시간 계좌이체</b> = Korean bank account transfer (needs a Korean bank account)<br>• <b>pay</b> logos = Naver / Kakao / Toss Pay apps",
+   ru:"🇰🇷 Окно оплаты ниже на корейском:<br>• <b>신용·체크카드</b> = кредитная / дебетовая карта (выбрана по умолчанию — нажмите логотип вашего банка ниже)<br>• <b>실시간 계좌이체</b> = перевод с корейского банковского счёта (нужен счёт в корейском банке)<br>• логотипы <b>pay</b> = приложения Naver / Kakao / Toss Pay",
+   uz:"🇰🇷 Pastdagi to'lov oynasi koreys tilida:<br>• <b>신용·체크카드</b> = kredit / debet karta (oldindan tanlangan — pastdan bank logotipini bosing)<br>• <b>실시간 계좌이체</b> = Koreya bank hisobidan o'tkazma (Koreya bank hisobi kerak)<br>• <b>pay</b> logotiplari = Naver / Kakao / Toss Pay ilovalari",
+   vi:"🇰🇷 Khung thanh toán bên dưới bằng tiếng Hàn:<br>• <b>신용·체크카드</b> = Thẻ tín dụng / ghi nợ (đã chọn sẵn — hãy bấm logo ngân hàng của bạn bên dưới)<br>• <b>실시간 계좌이체</b> = Chuyển khoản từ tài khoản ngân hàng Hàn Quốc (cần tài khoản ngân hàng Hàn)<br>• logo <b>pay</b> = ứng dụng Naver / Kakao / Toss Pay",
+   id:"🇰🇷 Kotak pembayaran di bawah berbahasa Korea:<br>• <b>신용·체크카드</b> = Kartu kredit / debit (sudah terpilih — ketuk logo bank Anda di bawah)<br>• <b>실시간 계좌이체</b> = Transfer dari rekening bank Korea (perlu rekening bank Korea)<br>• logo <b>pay</b> = aplikasi Naver / Kakao / Toss Pay",
+   ne:"🇰🇷 तलको भुक्तानी बक्स कोरियन भाषामा छ:<br>• <b>신용·체크카드</b> = क्रेडिट / डेबिट कार्ड (पहिल्यै छानिएको छ — तल आफ्नो बैंकको लोगो थिच्नुहोस्)<br>• <b>실시간 계좌이체</b> = कोरियन बैंक खाताबाट ट्रान्सफर (कोरियन बैंक खाता चाहिन्छ)<br>• <b>pay</b> लोगो = Naver / Kakao / Toss Pay एप",
+   zh:"🇰🇷 下方支付框为韩文：<br>• <b>신용·체크카드</b> = 信用卡 / 借记卡（已默认选中 — 请点击下方您的银行图标）<br>• <b>실시간 계좌이체</b> = 韩国银行账户实时转账（需韩国银行账户）<br>• <b>pay</b> 图标 = Naver / Kakao / Toss Pay"};
   const el=document.getElementById('pay-legend'); if(!el) return;
   const L=(typeof curLang!=='undefined')?curLang:'ko';
   if(D[L]){el.innerHTML=D[L];el.style.display='block';}else{el.style.display='none';}
