@@ -316,7 +316,7 @@
     const recCard = document.getElementById('recovery-card');
     recCard.style.display = 'block';
     document.getElementById('rec-label').innerText = t.recLabel;
-    document.getElementById('rec-code-val').innerText = generatedRecCode;
+    document.getElementById('rec-code-val').innerText = generatedRecCode + '  (PIN: ' + pin4 + ')';
     document.getElementById('rec-copy-btn').innerText = t.copyTxt;
     document.getElementById('rec-warn').innerHTML = t.recWarn(pin4);
 

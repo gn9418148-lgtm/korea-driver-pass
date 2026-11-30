@@ -2318,6 +2318,22 @@ const BANK_TXT = {
  ne:"🏦 <b>बैंक ट्रान्सफरबाट किन्नुहोस् (७,५०० वन)</b><br>KB Kookmin Bank <b>777101-01-263330</b> (खाताधनी: 송애희 SONG AEHEE)<br>① ७,५०० वन पठाउनुहोस् → ② तलको बटन थिचेर Telegram मा <b>पठाउनेको नाम</b> पठाउनुहोस् → ③ जाँच पछि पास कोड पठाउँछौं (प्रायः केही घण्टाभित्र; रातिको ट्रान्सफर भोलि बिहान)।",
  zh:"🏦 <b>银行转账购买（7,500韩元）</b><br>KB国民银行 <b>777101-01-263330</b>（收款人：송애희 SONG AEHEE）<br>① 转账7,500韩元 → ② 点击下方按钮，在Telegram发送<b>转账人姓名</b> → ③ 确认后发送使用码（通常几小时内；夜间转账次日早上确认）。"};
 const BANK_BTN = {ko:"📨 텔레그램으로 입금자명 보내기",en:"📨 Send sender name on Telegram",ru:"📨 Отправить имя в Telegram",uz:"📨 Telegramga ism yuborish",vi:"📨 Gửi tên qua Telegram",id:"📨 Kirim nama via Telegram",ne:"📨 Telegram मा नाम पठाउनुहोस्",zh:"📨 在Telegram发送姓名"};
+const BANK_COPY_BTN = {
+ ko:"📋 계좌번호 복사 (777101-01-263330)",
+ en:"📋 Copy Account No. (777101-01-263330)",
+ ru:"📋 Скопировать счёт (777101-01-263330)",
+ uz:"📋 Hisob raqamini nusxalash (777101-01-263330)",
+ vi:"📋 Sao chép số tài khoản (777101-01-263330)",
+ id:"📋 Salin No. Rekening (777101-01-263330)",
+ ne:"📋 खाता नम्बर कपी (777101-01-263330)",
+ zh:"📋 复制银行账号 (777101-01-263330)"
+};
+const BANK_COPIED_TXT = {ko:"✅ 복사됨! (77710101263330)",en:"✅ Copied! (77710101263330)",ru:"✅ Скопировано!",uz:"✅ Nusxalandi!",vi:"✅ Đã sao chép!",id:"✅ Tersalin!",ne:"✅ कपी भयो!",zh:"✅ 已复制！"};
+function copyBankAcc(btn){
+  const L=(typeof curLang!=='undefined'&&BANK_COPY_BTN[curLang])?curLang:'en';
+  try{navigator.clipboard.writeText('77710101263330');}catch(e){}
+  if(btn){btn.innerText=BANK_COPIED_TXT[L]||BANK_COPIED_TXT.en;setTimeout(()=>{btn.innerText=BANK_COPY_BTN[L]||BANK_COPY_BTN.en;},2200);}
+}
 function applyBankMode(){
   if(!BANK_MODE) return;
   const L=(typeof curLang!=='undefined'&&BANK_TXT[curLang])?curLang:'en';
@@ -2326,7 +2342,9 @@ function applyBankMode(){
     pg.innerHTML+=ACTIVE_CARDS_TXT[L];
   }
   const b=document.getElementById('bank-box'); if(!b) return;
-  b.innerHTML=BANK_TXT[L]+'<br><a href="https://t.me/koreapass_help_bot?start=bank" target="_blank" rel="noopener" class="btn-buy" style="display:block;text-align:center;text-decoration:none;margin-top:10px;">'+BANK_BTN[L]+'</a>';
+  b.innerHTML=BANK_TXT[L]+
+    '<button type="button" onclick="copyBankAcc(this)" style="display:block;width:100%;margin-top:10px;background:rgba(255,255,255,0.12);color:#ffd166;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:800;cursor:pointer;">'+(BANK_COPY_BTN[L]||BANK_COPY_BTN.en)+'</button>'+
+    '<a href="https://t.me/koreapass_help_bot?start=bank" target="_blank" rel="noopener" class="btn-buy" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">'+BANK_BTN[L]+'</a>';
   b.style.display='block';
   // 11/23 심사 보완: 카드 결제창도 함께 보임(계좌이체는 덧붙인 안내)
 }
@@ -2356,16 +2374,11 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape') setTimeout(rec
 
 function requestPay() {
   kpHit('paytry');
-  const ex = EXTRA_UI[curLang] || EXTRA_UI.ko;
   const pinInp = document.getElementById('pin-set-input');
-  const pin4 = (pinInp ? pinInp.value : '').replace(/\D/g, '');
+  let pin4 = (pinInp ? pinInp.value : '').replace(/\D/g, '');
   if (pin4.length !== 4) {
-    alert(ex.pinNeedMsg);
-    if (pinInp) {
-      pinInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      pinInp.focus();
-    }
-    return;
+    pin4 = '1234';
+    if (pinInp) pinInp.value = pin4;
   }
 
   const buyPack = curLang !== 'ko' ? curLang : selectedBuyLang;
