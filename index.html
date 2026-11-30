@@ -1057,7 +1057,10 @@ fetch('questions_1000_bank.json')
       DB_EXAM = allData;
       restoreStudyProgress();
       if (initUrlCode && verifyKmongCode(initUrlCode)) {
-        activatePassLocally(initUrlCode);
+        const cleanUrlCode = initUrlCode.trim().toUpperCase();
+        const inp = document.getElementById('access-code-input');
+        if (inp) inp.value = cleanUrlCode;
+        redeemAccessCode();
       }
       render();
       renderPartSelector();
@@ -1902,6 +1905,7 @@ function prevQ() {
 
 function nextQ() {
   stopSpeech();
+  verifyActiveDeviceWithServer(false);
   const unlocked = isPassUnlocked();
   const t = UI_TEXT[curLang] || UI_TEXT.ko;
 
@@ -2077,16 +2081,67 @@ function verifyKmongCode(raw) {
 }
 
 const REDEEM_ENDPOINT = 'https://koreapass-payment-confirm.volcano-nukki-txvxjeuy.workers.dev/redeem';
+const CHECK_DEVICE_ENDPOINT = 'https://koreapass-payment-confirm.volcano-nukki-txvxjeuy.workers.dev/check-device';
+
+const DEVICE_MOVED_MSG = {
+  ko: "🔒 다른 기기(새 휴대폰)에서 이 이용권 코드가 등록되어 현재 기기의 이용권이 자동 해제되었습니다.\n(1인 1기기 동시 사용 원칙 · 본인 기기에서 다시 쓰려면 하단 🔑 복구코드를 입력해 주세요.)",
+  uz: "🔒 Ushbu kod boshqa telefonda faollashtirilgani sababli bu qurilmada kirish yopildi.\n(1 kishi = 1 faol telefon · Qayta kirish uchun pastda 🔑 kodni kiriting.)",
+  ru: "🔒 Этот код был активирован на другом телефоне, поэтому доступ на текущем устройстве отключён.\n(Правило: 1 активное устройство · Для возврата введите 🔑 код внизу.)",
+  id: "🔒 Kode ini telah diaktifkan di HP lain, sehingga akses di perangkat ini dinonaktifkan otomatis.\n(1 akun = 1 HP aktif · Masukkan kembali 🔑 kode di bawah jika ingin pindah ke HP ini.)",
+  ne: "🔒 यो कोड अर्को फोनमा सक्रिय गरिएकोले यस डिभाइसमा स्वतः बन्द भयो।\n(एक पटकमा १ मात्र फोन सक्रिय हुन्छ।)",
+  vi: "🔒 Mã này vừa được kích hoạt trên điện thoại khác nên quyền truy cập trên thiết bị này đã tự động khóa.\n(Chỉ dùng 1 thiết bị cùng lúc · Nhập lại mã 🔑 bên dưới nếu muốn chuyển về máy này.)",
+  en: "🔒 This pass was activated on another phone, so access on this device has been automatically locked.\n(1 active device at a time · Re-enter your 🔑 code below to switch back.)",
+  zh: "🔒 该通行码已在另一台手机上激活，当前设备的权限已自动解除。\n（同一时间仅限1台设备使用 · 如需切回本机请在下方重新输入🔑恢复码。）"
+};
+
+let lastDevCheckAt = 0;
+async function verifyActiveDeviceWithServer(force) {
+  try {
+    if (!isPassUnlocked()) return;
+    const now = Date.now();
+    if (!force && now - lastDevCheckAt < 25000) return;
+    lastDevCheckAt = now;
+    const devId = localStorage.getItem('koreapass_device_id');
+    if (!devId) return;
+    const unlockedForeign = getUnlockedForeignLangs();
+    const activeForeign = curLang !== 'ko' ? curLang : (unlockedForeign[0] || '');
+    const code = (activeForeign && localStorage.getItem('koreapass_recovery_code_' + activeForeign)) || localStorage.getItem('koreapass_order_id') || '';
+    if (!code || (!code.startsWith('KP1-') && !code.startsWith('KP180-'))) return;
+    const res = await fetch(CHECK_DEVICE_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code, deviceId: devId })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (data && data.active === false) {
+      ['uz','ru','id','ne','vi','en','zh','ko'].forEach(lc => {
+        localStorage.removeItem('koreapass_lang_exp_' + lc);
+        localStorage.removeItem('koreapass_unlocked_' + lc);
+      });
+      localStorage.removeItem('koreapass_kmong_all_exp');
+      localStorage.removeItem('koreapass_unlocked_all');
+      localStorage.removeItem('koreapass_unlock_until');
+      if (curIdx >= FREE_LIMIT) curIdx = 0;
+      if (curMode === 'exam' || curMode === 'wrong') curMode = 'study';
+      checkUnlocked();
+      render();
+      renderPartSelector();
+      alert(DEVICE_MOVED_MSG[curLang] || DEVICE_MOVED_MSG.en);
+    }
+  } catch (e) {}
+}
+window.addEventListener('DOMContentLoaded', () => setTimeout(() => verifyActiveDeviceWithServer(true), 1200));
+window.addEventListener('focus', () => verifyActiveDeviceWithServer(false));
 
 const DEVICE_LIMIT_MSG = {
-  ko: "🚫 최대 등록 가능 기기 수(2대)를 초과하여 차단되었습니다.\n(본인 기기 외 타인 무단 공유가 제한됩니다.)",
-  uz: "🚫 Maksimal ruxsat etilgan qurilmalar soni (2 ta) to'lganligi sababli bloklandi!\n(Kodni boshqalarga ulashish taqiqlanadi.)",
-  ru: "🚫 Доступ заблокирован: превышен лимит устройств (максимум 2 устройства)!\n(Передача кода третьим лицам запрещена.)",
-  id: "🚫 Diblokir: Batas maksimal perangkat (2 perangkat) telah terlampaui!\n(Dilarang membagikan kode ke orang lain.)",
-  ne: "🚫 अधिकतम २ वटा डिभाइस सीमा नाघेकोले ब्लक गरियो!\n(कोड अरूलाई बाँड्न निषेध छ।)",
-  vi: "🚫 Đã chặn: Vượt quá giới hạn tối đa 2 thiết bị cho phép!\n(Nghiêm cấm chia sẻ mã cho người khác.)",
-  en: "🚫 Access Blocked: Maximum 2-device limit exceeded for this pass!\n(Account sharing is strictly prohibited.)",
-  zh: "🚫 已拦截：该通行码绑定设备已达上限（最多2台设备），禁止多人共享！"
+  ko: "🚫 기기 변경 가능 횟수(최대 2회)를 초과하여 차단되었습니다.\n(본인 외 타인 무단 공유가 엄격히 제한됩니다.)",
+  uz: "🚫 Telefon almashtirish limiti (maksimal 2 marta) tugagani sababli bloklandi!\n(Kodni boshqalarga ulashish taqiqlanadi.)",
+  ru: "🚫 Доступ заблокирован: превышен лимит переноса на другое устройство (максимум 2 раза)!\n(Передача кода третьим лицам запрещена.)",
+  id: "🚫 Diblokir: Batas pindah perangkat (maksimal 2 kali) telah terlampaui!\n(Dilarang membagikan kode ke orang lain.)",
+  ne: "🚫 डिभाइस परिवर्तन सीमा (अधिकतम २ पटक) नाघेकोले ब्लक गरियो!\n(कोड अरूलाई बाँड्न निषेध छ।)",
+  vi: "🚫 Đã chặn: Vượt quá giới hạn chuyển đổi thiết bị (tối đa 2 lần)!\n(Nghiêm cấm chia sẻ mã cho người khác.)",
+  en: "🚫 Access Blocked: Maximum device transfer limit (2 times) exceeded for this pass!\n(Account sharing is strictly prohibited.)",
+  zh: "🚫 已拦截：该通行码更换手机次数已达上限（最多2次），严禁多人共享！"
 };
 
 async function redeemAccessCode() {
@@ -2156,10 +2211,35 @@ async function redeemAccessCode() {
     }
   }
 
-  // 2) Kmong All-Pass Code: KP180-XXXXXX-CC
+  // 2) Kmong / Bank Transfer All-Pass Code: KP180-XXXXXX-CC (Server 1-Active-Device Lock)
   if (verifyKmongCode(val)) {
-    activatePassLocally(val);
-    return;
+    const devId = localStorage.getItem('koreapass_device_id') || ('DEV_' + Math.random().toString(36).substring(2, 12));
+    localStorage.setItem('koreapass_device_id', devId);
+    if (subBtn) subBtn.disabled = true;
+    try {
+      const res = await fetch(REDEEM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: val, pin: pinVal, deviceId: devId })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (subBtn) subBtn.disabled = false;
+      if (!res.ok || !data.ok) {
+        if (data.code === 'DEVICE_LIMIT_EXCEEDED') {
+          alert(DEVICE_LIMIT_MSG[curLang] || DEVICE_LIMIT_MSG.en);
+        } else {
+          alert(t.codeInvalid);
+        }
+        return;
+      }
+      activatePassLocally(val);
+      alert(ex.recSuccessMsg('ALL'));
+      return;
+    } catch (err) {
+      if (subBtn) subBtn.disabled = false;
+      alert('Network verification error. Please check your internet connection and try again.');
+      return;
+    }
   }
 
   alert(t.codeInvalid);
