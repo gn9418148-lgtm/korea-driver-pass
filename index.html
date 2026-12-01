@@ -154,6 +154,16 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
 /* Legal Footer & Ultra-Small Business Info */
 .footer { text-align: center; font-size: 11.5px; color: var(--sub); margin-top: 38px; line-height: 1.55; padding-bottom: 10px; }
 .biz-micro { text-align: center; font-size: 7px; color: rgba(141, 164, 196, 0.30); line-height: 1.3; margin-top: 8px; padding-bottom: 24px; letter-spacing: -0.1px; }
+/* 12/01 무료체험 첫 화면 압축: 1번 문제+보기가 스크롤 없이 보이게(방문 23 → 1번 보기 누름 0 · 보기 1번이 폰 화면 밖 688~787px 실측) */
+body.trial-compact .mode-tabs, body.trial-compact #tap-prompt, body.trial-compact #btn-hide-trans { display:none !important; }
+body.trial-compact .top { margin-bottom:6px; }
+body.trial-compact .progress-wrap { margin-bottom:8px; }
+body.trial-compact .q-box { padding:14px; margin-bottom:12px; }
+body.trial-compact .q-head-row { margin-bottom:6px; }
+body.trial-compact #q-title-ko { font-size:16.5px !important; margin-bottom:6px !important; }
+body.trial-compact #q-title-trans { font-size:14px !important; margin-bottom:8px !important; padding:6px 10px !important; }
+body.trial-compact .opt { padding:11px 13px; margin-bottom:8px; }
+body.trial-compact #latest-bank-note { margin-top:12px; }
 </style>
 </head>
 <body>
@@ -1683,6 +1693,12 @@ function render() {
   };
   const lbn = document.getElementById('latest-bank-note');
   if (lbn) lbn.innerText = LATEST_NOTE[curLang] || LATEST_NOTE.en;
+  // 12/01 무료체험 중엔 첫 화면 압축 + 최신판 안내는 문제 아래로
+  const kpTrial = curMode === 'study' && !isPassUnlocked();
+  document.body.classList.toggle('trial-compact', kpTrial);
+  if (lbn) { const anchor = document.getElementById(kpTrial ? 'main-bottom-nav' : 'main-q-box');
+    if (kpTrial && anchor && lbn.previousElementSibling !== anchor) anchor.after(lbn);
+    else if (!kpTrial && anchor && lbn.nextElementSibling !== anchor) anchor.before(lbn); }
   const guideBanner = document.getElementById('lang-guide-banner');
   if (curMode === 'practical' || curLang === 'ko' || sessionStorage.getItem('guide_banner_closed') === 'true') {
     guideBanner.style.display = 'none';
