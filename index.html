@@ -351,7 +351,7 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
 <script>
 const PASS_PRICE = 7500;
 const PASS_DAYS = 180;
-const FREE_LIMIT = 10;
+const FREE_LIMIT = (function(){ try { const sp = new URLSearchParams(location.search).get('src') || ''; if (/^center_/i.test(sp)) localStorage.setItem('koreapass_src', sp); const s = sp || localStorage.getItem('koreapass_src') || ''; return /^center_/i.test(s) ? 50 : 10; } catch (e) { return 10; } })();   // 12/01 센터 링크 = 무료 50문항
 
 let curLang = 'ko';
 let selectedBuyLang = 'uz';
@@ -1946,7 +1946,7 @@ function nextQ() {
   const t = UI_TEXT[curLang] || UI_TEXT.ko;
 
   if (curMode === 'study' && !unlocked && curIdx >= (FREE_LIMIT - 1)) {
-    alert(t.endAlert);
+    alert(FREE_LIMIT === 10 ? t.endAlert : t.endAlert.replace(/(^|[^0-9,.])(10|१०)(?![0-9])/, "$150"));
     const lockEl = document.querySelector('.cta-lock');
     if (lockEl) { kpHit('lock'); lockEl.scrollIntoView({ behavior: 'smooth' }); }
     return;
@@ -1974,7 +1974,7 @@ function nextQ() {
       if (unlocked) {
         alert(t.studyCompleteMsg(DB_STUDY.length));
       } else {
-        alert(t.endAlert);
+        alert(FREE_LIMIT === 10 ? t.endAlert : t.endAlert.replace(/(^|[^0-9,.])(10|१०)(?![0-9])/, "$150"));
         const lockEl = document.querySelector('.cta-lock');
         if (lockEl) { kpHit('lock'); lockEl.scrollIntoView({ behavior: 'smooth' }); }
       }
