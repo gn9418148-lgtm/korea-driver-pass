@@ -229,7 +229,8 @@ main { max-width: 580px; margin: 0 auto; padding: 14px 16px 110px; }
     </div>
 
     <div class="q-title-trans" id="q-title-ko" style="font-size:18.5px; font-weight:800; color:#fff; line-height:1.45; margin-bottom:8px; white-space:pre-line;"></div>
-    <div id="q-title-trans" style="display:none; font-size:15px; font-weight:600; color:var(--acc); margin-bottom:16px; line-height:1.45; background:rgba(0,180,216,0.08); border-left:3px solid var(--acc); padding:8px 12px; border-radius:0 8px 8px 0; white-space:pre-line;"></div>
+    <div id="q-title-trans" style="display:none; font-size:15px; font-weight:600; color:var(--acc); margin-bottom:12px; line-height:1.45; background:rgba(0,180,216,0.08); border-left:3px solid var(--acc); padding:8px 12px; border-radius:0 8px 8px 0; white-space:pre-line;"></div>
+    <div id="tap-prompt" style="text-align:center; font-size:13px; font-weight:800; color:var(--gold); background:rgba(255,209,102,0.12); border:1px dashed rgba(255,209,102,0.5); border-radius:8px; padding:6px 10px; margin-bottom:10px;"></div>
 
     <div id="q-img-wrap" style="display:none; margin-bottom:16px; text-align:center; background:#fff; border-radius:12px; padding:10px; border:1px solid var(--line);">
       <img id="q-img" src="" alt="Question illustration" style="max-width:100%; max-height:320px; border-radius:8px; display:block; margin:0 auto; object-fit:contain;">
@@ -1830,6 +1831,25 @@ function render() {
   });
 
   const expBox = document.getElementById('explain-box');
+  const tapPrompt = document.getElementById('tap-prompt');
+  const TAP_PROMPT_TXT = {
+    ko: '👇 아래 보기(1~4)를 눌러 바로 정답을 확인하세요!',
+    en: '👇 Tap an answer (1–4) below to check immediately!',
+    vi: '👇 Bấm chọn đáp án (1–4) bên dưới để xem kết quả ngay!',
+    uz: '👇 Javobni tekshirish uchun pastdagi (1–4) variantni bosing!',
+    ne: '👇 तुरुन्तै उत्तर जाँच्न तलको (1–4) विकल्प थिच्नुहोस्!',
+    id: '👇 Ketuk pilihan jawaban (1–4) di bawah untuk cek langsung!',
+    ru: '👇 Нажмите вариант ответа (1–4) ниже, чтобы сразу проверить!',
+    zh: '👇 点击下方选项（1~4）立即查看答案与解析！'
+  };
+  if (tapPrompt) {
+    if (!graded && curMode === 'study') {
+      tapPrompt.style.display = 'block';
+      tapPrompt.innerText = TAP_PROMPT_TXT[curLang] || TAP_PROMPT_TXT.en;
+    } else {
+      tapPrompt.style.display = 'none';
+    }
+  }
   if (graded) {
     expBox.style.display = 'block';
     const ansStr = Array.isArray(item.answer) ? item.answer.join(', ') : item.answer;
@@ -2379,14 +2399,14 @@ window.addEventListener('DOMContentLoaded',()=>setTimeout(applyBizLang,60));
 // 11/22 토스 새 상점 승인 전 임시 계좌이체 판매(사용자 «열어»). 승인·키 교체 뒤 BANK_MODE=false
 const BANK_MODE = true;
 const ACTIVE_CARDS_TXT = {
- ko:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>현재 바로 결제되는 카드: 신한 · 삼성 · 롯데 · 농협(NH) · 우리</b><br>🏦 그 외 카드(국민·하나·BC·현대·해외카드)는 아래 <b>계좌이체</b> 또는 <b>카카오/토스페이 머니(계좌)</b>로 결제해 주세요!</div>",
- en:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Cards working right now: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 For other cards (KB · Hana · BC · Hyundai · Overseas cards), please use <b>Bank Transfer</b> below or <b>Kakao/Toss Pay Money (bank balance)</b>!</div>",
- vi:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Thẻ thanh toán được ngay: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 Các thẻ khác (KB · Hana · BC · Hyundai · thẻ quốc tế) vui lòng dùng <b>Chuyển khoản (Bank Transfer)</b> bên dưới hoặc <b>tiền dư Kakao/Toss Pay</b>!</div>",
- uz:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Hozir darhol ishlaydigan kartalar: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 Boshqa kartalar (KB · Hana · BC · Hyundai · xorijiy) uchun pastdagi <b>Bank o'tkazmasi</b> yoki <b>Kakao/Toss Pay balansidan</b> foydalaning!</div>",
- ru:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Карты, работающие сейчас: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 Для других карт (KB · Hana · BC · Hyundai · зарубежные) используйте <b>Банковский перевод</b> ниже или <b>баланс Kakao/Toss Pay</b>!</div>",
- id:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Kartu yang langsung aktif: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 Untuk kartu lain (KB · Hana · BC · Hyundai · kartu luar negeri), gunakan <b>Transfer Bank</b> di bawah atau <b>saldo Kakao/Toss Pay</b>!</div>",
- ne:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>अहिले तुरुन्तै चल्ने कार्डहरू: Shinhan · Samsung · Lotte · NH · Woori</b><br>🏦 अन्य कार्ड (KB · Hana · BC · Hyundai · विदेशी कार्ड) भए तलको <b>बैंक ट्रान्सफर</b> वा <b>Kakao/Toss Pay ब्यालेन्स</b> प्रयोग गर्नुहोस्!</div>",
- zh:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>目前可立即支付的银行卡：新韩 · 三星 · 乐天 · 农协(NH) · 友利</b><br>🏦 其他卡（国民KB · 韩亚 · BC · 现代 · 海外卡）请使用下方<b>银行转账</b>或<b>Kakao/Toss Pay余额</b>支付！</div>"
+ ko:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>현재 바로 결제되는 카드(6곳): 신한 · 삼성 · 롯데 · 농협(NH) · 우리 · 하나</b><br>🏦 그 외 카드(국민·BC·현대·해외카드)는 아래 <b>계좌이체</b> 또는 <b>카카오/토스페이 머니(계좌)</b>로 결제해 주세요!</div>",
+ en:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Cards working right now (6 banks): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 For other cards (KB · BC · Hyundai · Overseas cards), please use <b>Bank Transfer</b> below or <b>Kakao/Toss Pay Money (bank balance)</b>!</div>",
+ vi:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Thẻ thanh toán được ngay (6 ngân hàng): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 Các thẻ khác (KB · BC · Hyundai · thẻ quốc tế) vui lòng dùng <b>Chuyển khoản (Bank Transfer)</b> bên dưới hoặc <b>tiền dư Kakao/Toss Pay</b>!</div>",
+ uz:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Hozir darhol ishlaydigan kartalar (6 ta bank): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 Boshqa kartalar (KB · BC · Hyundai · xorijiy) uchun pastdagi <b>Bank o'tkazmasi</b> yoki <b>Kakao/Toss Pay balansidan</b> foydalaning!</div>",
+ ru:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Карты, работающие сейчас (6 банков): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 Для других карт (KB · BC · Hyundai · зарубежные) используйте <b>Банковский перевод</b> ниже или <b>баланс Kakao/Toss Pay</b>!</div>",
+ id:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Kartu yang langsung aktif (6 bank): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 Untuk kartu lain (KB · BC · Hyundai · kartu luar negeri), gunakan <b>Transfer Bank</b> di bawah atau <b>saldo Kakao/Toss Pay</b>!</div>",
+ ne:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>अहिले तुरुन्तै चल्ने कार्डहरू (६ बैंक): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 अन्य कार्ड (KB · BC · Hyundai · विदेशी कार्ड) भए तलको <b>बैंक ट्रान्सफर</b> वा <b>Kakao/Toss Pay ब्यालेन्स</b> प्रयोग गर्नुहोस्!</div>",
+ zh:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>目前可立即支付的银行卡（6家）：新韩 · 三星 · 乐天 · 农协(NH) · 友利 · 韩亚(Hana)</b><br>🏦 其他卡（国民KB · BC · 现代 · 海外卡）请使用下方<b>银行转账</b>或<b>Kakao/Toss Pay余额</b>支付！</div>"
 };
 const BANK_TXT = {
  ko:"🏦 <b>계좌이체로 구매 (7,500원)</b><br>국민은행 <b>777101-01-263330</b> (예금주 송애희)<br>① 7,500원 입금 → ② 아래 버튼으로 텔레그램에 <b>입금자명</b>을 보내 주세요 → ③ 확인 후 이용권 코드를 보내 드립니다(보통 몇 시간 안 · 밤 입금은 다음 날 아침).",

@@ -51,14 +51,14 @@
   // 11/23 카드사 심사 중 결제 막힘 → 계좌이체로 바로 안내
   // 11/27 실패 손님 되살리기: 실패 이유와 상관없이 다른 결제 길을 늘 보여 줌(11/26 실손님 3명 실패)
   const BANK_ALT = {
-    ko: ["일부 카드는 아직 준비 중이에요. 다시 시도할 때 카카오페이·토스페이·네이버페이를 고르거나, 아래 계좌이체(7,500원)로 구매하세요.", "🏦 계좌이체로 구매하기"],
-    en: ["Some Korean cards are still being activated. When you retry, choose Kakao Pay, Toss Pay or Naver Pay — or buy by bank transfer below (₩7,500).", "🏦 Buy by bank transfer"],
-    uz: ["Ba'zi kartalar hali ulanmoqda. Qayta urinishda Kakao Pay, Toss Pay yoki Naver Pay ni tanlang — yoki pastdagi bank o'tkazmasi (7 500 von) orqali sotib oling.", "🏦 Bank o'tkazmasi orqali sotib olish"],
-    ru: ["Некоторые карты ещё подключаются. При повторе выберите Kakao Pay, Toss Pay или Naver Pay — или купите банковским переводом ниже (7 500 вон).", "🏦 Купить банковским переводом"],
-    vi: ["Một số thẻ đang được kích hoạt. Khi thử lại, hãy chọn Kakao Pay, Toss Pay hoặc Naver Pay — hoặc mua bằng chuyển khoản bên dưới (7.500 won).", "🏦 Mua bằng chuyển khoản"],
-    id: ["Beberapa kartu masih diaktifkan. Saat mencoba lagi, pilih Kakao Pay, Toss Pay atau Naver Pay — atau beli lewat transfer bank di bawah (7.500 won).", "🏦 Beli lewat transfer bank"],
-    ne: ["केही कार्ड अझै सक्रिय हुँदैछन्। फेरि प्रयास गर्दा Kakao Pay, Toss Pay वा Naver Pay छान्नुहोस् — वा तलको बैंक ट्रान्सफर (७,५०० वन) बाट किन्नुहोस्।", "🏦 बैंक ट्रान्सफरबाट किन्नुहोस्"],
-    zh: ["部分银行卡仍在开通中。重试时请选择 Kakao Pay、Toss Pay 或 Naver Pay，或通过下方银行转账（7,500韩元）购买。", "🏦 银行转账购买"]
+    ko: ["현재 바로 결제되는 카드는 6곳(신한·삼성·롯데·농협·우리·하나)입니다. 국민·BC·현대·해외카드는 카카오/토스페이 머니(계좌)를 고르거나 아래 계좌이체(7,500원)로 구매해 주세요.", "🏦 계좌이체로 구매하기"],
+    en: ["Cards working right now (6 banks): Shinhan · Samsung · Lotte · NH · Woori · Hana. For KB, BC, Hyundai, or overseas cards, please use Kakao/Toss Pay balance or buy by bank transfer below (₩7,500).", "🏦 Buy by bank transfer"],
+    uz: ["Hozir darhol ishlaydigan kartalar (6 ta bank): Shinhan · Samsung · Lotte · NH · Woori · Hana. KB, BC, Hyundai yoki xorijiy kartalar uchun Kakao/Toss Pay balansini tanlang yoki pastdagi bank o'tkazmasi (7 500 von) orqali sotib oling.", "🏦 Bank o'tkazmasi orqali sotib olish"],
+    ru: ["Карты, работающие сейчас (6 банков): Shinhan · Samsung · Lotte · NH · Woori · Hana. Для KB, BC, Hyundai и зарубежных карт выберите баланс Kakao/Toss Pay или купите банковским переводом ниже (7 500 вон).", "🏦 Купить банковским переводом"],
+    vi: ["Thẻ thanh toán được ngay (6 ngân hàng): Shinhan · Samsung · Lotte · NH · Woori · Hana. Với thẻ KB, BC, Hyundai hoặc thẻ quốc tế, hãy chọn số dư Kakao/Toss Pay hoặc mua bằng chuyển khoản bên dưới (7.500 won).", "🏦 Mua bằng chuyển khoản"],
+    id: ["Kartu yang langsung aktif (6 bank): Shinhan · Samsung · Lotte · NH · Woori · Hana. Untuk kartu KB, BC, Hyundai atau luar negeri, pilih saldo Kakao/Toss Pay atau beli lewat transfer bank di bawah (7.500 won).", "🏦 Beli lewat transfer bank"],
+    ne: ["अहिले तुरुन्तै चल्ने कार्डहरू (६ बैंक): Shinhan · Samsung · Lotte · NH · Woori · Hana। KB, BC, Hyundai वा विदेशी कार्ड भए Kakao/Toss Pay ब्यालेन्स छान्नुहोस् वा तलको बैंक ट्रान्सफर (७,५०० वन) बाट किन्नुहोस्।", "🏦 बैंक ट्रान्सफरबाट किन्नुहोस्"],
+    zh: ["目前可立即支付的银行卡（6家）：新韩 · 三星 · 乐天 · 农协(NH) · 友利 · 韩亚(Hana)。国民KB、BC、现代及海外卡请选择 Kakao/Toss Pay 余额，或通过下方银行转账（7,500韩元）购买。", "🏦 银行转账购买"]
   };
   {
     const b = BANK_ALT[lang] || BANK_ALT.en;
