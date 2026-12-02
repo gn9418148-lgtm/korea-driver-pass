@@ -315,6 +315,8 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
 
       <div style="display:flex; flex-direction:column; gap:10px;">
         <button class="btn-buy" id="btn-price" onclick="requestPay()">⚡ 180일 패스 시작하기 (₩7,500)</button>
+        <button class="code-toggle" id="btn-paypal" onclick="requestPayPal()" style="background:#ffc439;color:#111;font-weight:800;border:none;">🌍 PayPal · Visa / Mastercard (US$5.99)</button>
+        <div id="paypal-note" style="font-size:12px;color:var(--sub);text-align:center;margin-top:-4px;"></div>
       </div>
 
       <button class="code-toggle" id="btn-code-toggle" onclick="toggleCodeDrawer()">🔑 재로그인(복구코드 + PIN) / 이용권 코드 입력</button>
@@ -2539,6 +2541,43 @@ function requestPay() {
       id: "Modul pembayaran sedang disiapkan. Silakan coba sesaat lagi."
     };
     alert(readyMsg[curLang] || readyMsg.en);
+  }
+}
+
+// 12/02 PayPal: 토스로 안 되는 해외카드·외국 PayPal 손님용 (서버가 US$5.99 고정)
+const PAYPAL_NOTE = {
+  ko:"해외카드·PayPal은 노란 버튼 (US$5.99)", en:"Foreign card or PayPal? Use the yellow button (US$5.99)",
+  vi:"Thẻ nước ngoài / PayPal: bấm nút vàng (US$5.99)", uz:"Chet el kartasi / PayPal: sariq tugma (US$5.99)",
+  ru:"Иностранная карта / PayPal: жёлтая кнопка (US$5.99)", id:"Kartu luar negeri / PayPal: tombol kuning (US$5.99)",
+  ne:"विदेशी कार्ड / PayPal: पहेँलो बटन (US$5.99)", zh:"境外银行卡 / PayPal：请点黄色按钮 (US$5.99)"
+};
+function renderPayPalNote(){ const el=document.getElementById('paypal-note'); if(el && typeof curLang!=='undefined') el.innerText = PAYPAL_NOTE[curLang] || PAYPAL_NOTE.en; }
+setInterval(renderPayPalNote, 1500); document.addEventListener('DOMContentLoaded', renderPayPalNote);
+async function requestPayPal() {
+  kpHit('paytry'); kpHit('pp_try');
+  const pinInp = document.getElementById('pin-set-input');
+  let pin4 = (pinInp ? pinInp.value : '').replace(/\D/g, '');
+  if (pin4.length !== 4) { pin4 = '1234'; if (pinInp) pinInp.value = pin4; }
+  const buyPack = curLang !== 'ko' ? curLang : selectedBuyLang;
+  localStorage.setItem('koreapass_pending_buy_lang', buyPack);
+  localStorage.setItem('koreapass_pending_pin', pin4);
+  let kpSrc = ''; try { kpSrc = (localStorage.getItem('koreapass_src') || '').replace(/[^a-z0-9]/gi, '').slice(0, 10); } catch (e) {}
+  const orderId = 'KP_' + Date.now() + '_' + Math.random().toString(36).substring(2, 6).toUpperCase() + '_PP' + (kpSrc ? '_' + kpSrc : '');
+  const baseUrl = window.location.origin + window.location.pathname.replace(/[^/]*$/, '');
+  const qs = 'pp=1&lang=' + encodeURIComponent(curLang) + '&buyLang=' + encodeURIComponent(buyPack) + '&pin=' + encodeURIComponent(pin4) + '&orderId=' + encodeURIComponent(orderId);
+  const b = document.getElementById('btn-paypal'); if (b) { b.disabled = true; b.innerText = '⏳ PayPal...'; }
+  try {
+    const r = await fetch('https://koreapass-payment-confirm.volcano-nukki-txvxjeuy.workers.dev/paypal/create', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: orderId, lang: buyPack, returnUrl: baseUrl + 'success.html?' + qs, cancelUrl: baseUrl + 'fail.html?lang=' + encodeURIComponent(curLang) + '&code=PAYPAL_CANCEL' })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!d.ok || !d.approveUrl) throw new Error(d.code || 'PAYPAL_CREATE_FAILED');
+    kpHit('payreq'); kpHit('pp_req');
+    window.location.href = d.approveUrl;
+  } catch (e) {
+    if (b) { b.disabled = false; b.innerText = '🌍 PayPal · Visa / Mastercard (US$5.99)'; }
+    alert('PayPal error: ' + e.message + ' — Telegram @koreapass_help_bot');
   }
 }
 </script>

@@ -127,9 +127,11 @@
   const rawPin = (params.get('pin') || localStorage.getItem('koreapass_pending_pin') || '0000').replace(/\D/g, '');
   const pin4 = rawPin.length === 4 ? rawPin : '0000';
 
-  const paymentKey = params.get('paymentKey') || '';
+  const isPayPal = params.get('pp') === '1';
+  const ppOrderId = params.get('token') || '';
+  const paymentKey = isPayPal ? ppOrderId : (params.get('paymentKey') || '');
   const orderId = params.get('orderId') || '';
-  const amount = params.get('amount') || '';
+  const amount = isPayPal ? '5.99' : (params.get('amount') || '');
 
   const CONFIRM_ENDPOINT = window.KOREAPASS_CONFIRM_URL || 'https://koreapass-payment-confirm.volcano-nukki-txvxjeuy.workers.dev/confirm';
 
@@ -339,10 +341,12 @@
 
     if (CONFIRM_ENDPOINT) {
       try {
-        const res = await fetch(CONFIRM_ENDPOINT, {
+        const res = await fetch(isPayPal ? CONFIRM_ENDPOINT.replace(/\/confirm$/, '/paypal/capture') : CONFIRM_ENDPOINT, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+          body: JSON.stringify(isPayPal ? {
+            ppOrderId, orderId, lang: buyLang, pin: pin4, recCode: preRecCode, deviceId: devId
+          } : {
             paymentKey,
             orderId,
             amount: Number(amount),
