@@ -2546,10 +2546,14 @@ function requestPay() {
 
 // 12/02 PayPal: 토스로 안 되는 해외카드·외국 PayPal 손님용 (서버가 US$5.99 고정)
 const PAYPAL_NOTE = {
-  ko:"해외카드·PayPal은 노란 버튼 (US$5.99)", en:"Foreign card or PayPal? Use the yellow button (US$5.99)",
-  vi:"Thẻ nước ngoài / PayPal: bấm nút vàng (US$5.99)", uz:"Chet el kartasi / PayPal: sariq tugma (US$5.99)",
-  ru:"Иностранная карта / PayPal: жёлтая кнопка (US$5.99)", id:"Kartu luar negeri / PayPal: tombol kuning (US$5.99)",
-  ne:"विदेशी कार्ड / PayPal: पहेँलो बटन (US$5.99)", zh:"境外银行卡 / PayPal：请点黄色按钮 (US$5.99)"
+  ko:"노란 버튼 = 해외 발급 카드·해외 PayPal 전용 (US$5.99) · 한국 카드는 위 ⚡ 버튼",
+  en:"Yellow button = cards issued OUTSIDE Korea / non-Korean PayPal only (US$5.99). Korean card? Use the ⚡ button above.",
+  vi:"Nút vàng = chỉ thẻ phát hành ở nước ngoài / PayPal nước ngoài (US$5.99). Thẻ Hàn Quốc: dùng nút ⚡ ở trên.",
+  uz:"Sariq tugma = faqat chet elda chiqarilgan karta / chet el PayPal (US$5.99). Koreya kartasi: yuqoridagi ⚡ tugma.",
+  ru:"Жёлтая кнопка = только карты, выпущенные за рубежом / зарубежный PayPal (US$5.99). Корейская карта: кнопка ⚡ выше.",
+  id:"Tombol kuning = khusus kartu terbitan luar negeri / PayPal luar negeri (US$5.99). Kartu Korea: tombol ⚡ di atas.",
+  ne:"पहेँलो बटन = विदेशमा जारी कार्ड / विदेशी PayPal मात्र (US$5.99)। कोरियाली कार्ड: माथिको ⚡ बटन।",
+  zh:"黄色按钮 = 仅限境外发行的银行卡 / 境外 PayPal (US$5.99)。韩国银行卡请用上方 ⚡ 按钮。"
 };
 function renderPayPalNote(){ const el=document.getElementById('paypal-note'); if(el && typeof curLang!=='undefined') el.innerText = PAYPAL_NOTE[curLang] || PAYPAL_NOTE.en; }
 setInterval(renderPayPalNote, 1500); document.addEventListener('DOMContentLoaded', renderPayPalNote);
