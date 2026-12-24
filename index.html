@@ -23,7 +23,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Pretendard:wght@400;600;700;800&display=swap" rel="stylesheet">
-<script src="https://js.tosspayments.com/v1/payment-widget"></script>
+<!-- Toss MID ggn941vbln migrated to saju-2027 (2026-12-24); KoreaPass uses PayPal + Bank Transfer -->
 <style>
 :root {
   --bg: #0d1b2a;
@@ -305,6 +305,7 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
         <input type="tel" inputmode="numeric" maxlength="4" class="pin-input" id="pin-set-input" placeholder="PIN 0000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,4)">
       </div>
 
+      <div id="toss-disabled-wrap" style="display:none;">
       <div id="pay-legend" style="display:none; background:rgba(255,255,255,0.06); border:1px dashed var(--acc); border-radius:10px; padding:9px 10px; font-size:12.5px; color:#e2e8f0; line-height:1.55; margin-bottom:8px; text-align:left;"></div>
       <!-- 승인뒤적용 1126 -->
       <div class="pay-accept" style="text-align:center;font-size:12px;color:var(--sub);margin:0 0 8px;">💳 국내 카드 · 카카오페이 · 토스페이 · 네이버페이 · 실시간 계좌이체 / Korean cards &amp; Kakao·Toss·Naver Pay</div>
@@ -313,10 +314,11 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
       <div id="pay-guide-box" style="background:rgba(0,180,216,0.12); border:1px solid var(--acc); border-radius:10px; padding:10px; font-size:13px; color:#fff; font-weight:600; margin-bottom:12px; text-align:center;">
         💡 결제 수단을 선택한 뒤 약관 동의 후 아래 버튼을 누르세요
       </div>
+      </div>
       <div id="bank-box" style="display:none; background:rgba(255,200,0,0.10); border:1px solid var(--gold); border-radius:10px; padding:14px; font-size:14px; color:#fff; line-height:1.6; margin-bottom:12px;"></div>
 
       <div style="display:flex; flex-direction:column; gap:10px;">
-        <button class="btn-buy" id="btn-price" onclick="requestPay()">⚡ 180일 패스 시작하기 (₩7,500)</button>
+        <button class="btn-buy" id="btn-price" onclick="requestPay()" style="display:none;">⚡ 180일 패스 시작하기 (₩7,500)</button>
         <button class="code-toggle" id="btn-paypal" onclick="requestPayPal()" style="background:#ffc439;color:#111;font-weight:800;border:none;">🌍 PayPal · Visa / Mastercard (US$5.99)</button>
         <div id="paypal-note" style="font-size:12px;color:var(--sub);text-align:center;margin-top:-4px;"></div>
       </div>
@@ -2319,20 +2321,11 @@ function toggleSavedRecCode() {
   if (btn) btn.innerText = isRecExpanded ? lbl.hide : lbl.show;
 }
 
-// 11/23 계약 완료: 솜사탕(ggn941vbln) 라이브 결제위젯 키
-const clientKey = 'live_gck_c19ztgMZdrb6SNrfrMcmP3xQ7OdUOc2szP';
+// 2026-12-24: Toss MID ggn941vbln migrated to saju-2027; KoreaPass uses PayPal + Bank Transfer only
 const customerKey = localStorage.getItem('koreapass_cust_key') || ('CUST_' + Math.random().toString(36).substring(2, 11));
 localStorage.setItem('koreapass_cust_key', customerKey);
-let paymentWidget;
-let paymentMethodWidget;
-
-try {
-  paymentWidget = PaymentWidget(clientKey, customerKey);
-  paymentMethodWidget = paymentWidget.renderPaymentMethods('#payment-method', { value: PASS_PRICE }, { variantKey: 'DEFAULT' });
-  paymentWidget.renderAgreement('#agreement');
-} catch (e) {
-  console.log('PaymentWidget defer', e);
-}
+let paymentWidget = null;
+let paymentMethodWidget = null;
 
 function checkUnlocked() {
   const unlocked = isPassUnlocked();
@@ -2417,7 +2410,7 @@ function applyBizLang(){const k=document.getElementById('biz-ko'),e=document.get
 window.addEventListener('DOMContentLoaded',()=>setTimeout(applyBizLang,60));
 {const _cu2=checkUnlocked; checkUnlocked=function(){_cu2.apply(this,arguments); applyBizLang();};}
 // 11/22 토스 새 상점 승인 전 임시 계좌이체 판매(사용자 «열어»). 승인·키 교체 뒤 BANK_MODE=false
-const BANK_MODE = false; // 11/26 카드 9곳 승인 뒤 자동 끔
+const BANK_MODE = true; // 2026-12-24: Toss ggn941vbln migrated to saju-2027 -> Bank Transfer + PayPal only
 const ACTIVE_CARDS_TXT = {
  ko:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>현재 바로 결제되는 카드(6곳): 신한 · 삼성 · 롯데 · 농협(NH) · 우리 · 하나</b><br>🏦 그 외 카드(국민·BC·현대·해외카드)는 아래 <b>계좌이체</b> 또는 <b>카카오/토스페이 머니(계좌)</b>로 결제해 주세요!</div>",
  en:"<div style='margin-top:6px;padding-top:6px;border-top:1px dashed rgba(0,180,216,0.35);font-size:12px;line-height:1.45;color:#ffd166;'>💳 <b>Cards working right now (6 banks): Shinhan · Samsung · Lotte · NH · Woori · Hana</b><br>🏦 For other cards (KB · BC · Hyundai · Overseas cards), please use <b>Bank Transfer</b> below or <b>Kakao/Toss Pay Money (bank balance)</b>!</div>",
@@ -2457,16 +2450,11 @@ function copyBankAcc(btn){
 function applyBankMode(){
   if(!BANK_MODE) return;
   const L=(typeof curLang!=='undefined'&&BANK_TXT[curLang])?curLang:'en';
-  const pg=document.getElementById('pay-guide-box');
-  if(pg&&ACTIVE_CARDS_TXT[L]&&!pg.innerHTML.includes('Shinhan')&&!pg.innerHTML.includes('신한')&&!pg.innerHTML.includes('新韩')){
-    pg.innerHTML+=ACTIVE_CARDS_TXT[L];
-  }
   const b=document.getElementById('bank-box'); if(!b) return;
   b.innerHTML=BANK_TXT[L]+
     '<button type="button" onclick="copyBankAcc(this)" style="display:block;width:100%;margin-top:10px;background:rgba(255,255,255,0.12);color:#ffd166;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13.5px;font-weight:800;cursor:pointer;">'+(BANK_COPY_BTN[L]||BANK_COPY_BTN.en)+'</button>'+
     '<a href="https://t.me/koreapass_help_bot?start=bank" target="_blank" rel="noopener" class="btn-buy" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">'+BANK_BTN[L]+'</a>';
   b.style.display='block';
-  // 11/23 심사 보완: 카드 결제창도 함께 보임(계좌이체는 덧붙인 안내)
 }
 window.addEventListener('DOMContentLoaded',()=>setTimeout(applyBankMode,50));
 if(BANK_MODE){const _cuOrig=checkUnlocked; checkUnlocked=function(){_cuOrig.apply(this,arguments); applyBankMode();};}
@@ -2548,14 +2536,14 @@ function requestPay() {
 
 // 12/02 PayPal: 토스로 안 되는 해외카드·외국 PayPal 손님용 (서버가 US$5.99 고정)
 const PAYPAL_NOTE = {
-  ko:"노란 버튼 = 해외 발급 카드·해외 PayPal 전용 (US$5.99) · 한국 카드는 위 ⚡ 버튼",
-  en:"Yellow button = cards issued OUTSIDE Korea / non-Korean PayPal only (US$5.99). Korean card? Use the ⚡ button above.",
-  vi:"Nút vàng = chỉ thẻ phát hành ở nước ngoài / PayPal nước ngoài (US$5.99). Thẻ Hàn Quốc: dùng nút ⚡ ở trên.",
-  uz:"Sariq tugma = faqat chet elda chiqarilgan karta / chet el PayPal (US$5.99). Koreya kartasi: yuqoridagi ⚡ tugma.",
-  ru:"Жёлтая кнопка = только карты, выпущенные за рубежом / зарубежный PayPal (US$5.99). Корейская карта: кнопка ⚡ выше.",
-  id:"Tombol kuning = khusus kartu terbitan luar negeri / PayPal luar negeri (US$5.99). Kartu Korea: tombol ⚡ di atas.",
-  ne:"पहेँलो बटन = विदेशमा जारी कार्ड / विदेशी PayPal मात्र (US$5.99)। कोरियाली कार्ड: माथिको ⚡ बटन।",
-  zh:"黄色按钮 = 仅限境外发行的银行卡 / 境外 PayPal (US$5.99)。韩国银行卡请用上方 ⚡ 按钮。"
+  ko:"노란 버튼 = 해외 발급 카드·PayPal 결제 (US$5.99) · 국내 은행 계좌는 위 계좌이체(₩7,500) 이용",
+  en:"Yellow button = Visa / Mastercard / PayPal (US$5.99). Korean bank account? Use Bank Transfer (₩7,500) above.",
+  vi:"Nút vàng = Visa / Mastercard / PayPal (US$5.99). Tài khoản ngân hàng Hàn Quốc: dùng Chuyển khoản (₩7,500) ở trên.",
+  uz:"Sariq tugma = Visa / Mastercard / PayPal (US$5.99). Koreya bank hisobi: yuqoridagi Bank o'tkazmasi (₩7,500).",
+  ru:"Жёлтая кнопка = Visa / Mastercard / PayPal (US$5.99). Корейский банковский счёт: перевод (₩7,500) выше.",
+  id:"Tombol kuning = Visa / Mastercard / PayPal (US$5.99). Rekening bank Korea: gunakan Transfer Bank (₩7,500) di atas.",
+  ne:"पहेँलो बटन = Visa / Mastercard / PayPal (US$5.99)। कोरियाली बैंक खाता: माथिको बैंक ट्रान्सफर (₩7,500)।",
+  zh:"黄色按钮 = Visa / Mastercard / PayPal (US$5.99)。韩国银行账户请使用上方银行转账 (₩7,500)。"
 };
 function renderPayPalNote(){ const el=document.getElementById('paypal-note'); if(el && typeof curLang!=='undefined') el.innerText = PAYPAL_NOTE[curLang] || PAYPAL_NOTE.en; }
 setInterval(renderPayPalNote, 1500); document.addEventListener('DOMContentLoaded', renderPayPalNote);
