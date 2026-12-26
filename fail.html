@@ -51,14 +51,14 @@
   // 11/23 카드사 심사 중 결제 막힘 → 계좌이체로 바로 안내
   // 11/27 실패 손님 되살리기: 실패 이유와 상관없이 다른 결제 길을 늘 보여 줌(11/26 실손님 3명 실패)
   const BANK_ALT = {
-    ko: ["국내 9개 전 카드사(신한·삼성·국민·현대·롯데·우리·하나·농협·BC) 및 카카오·토스·네이버페이로 바로 결제됩니다. 해외 발급 카드는 이전 화면의 노란 PayPal(US$5.99) 버튼을 이용해 주세요. 결제가 계속 안 되면 아래 계좌이체(7,500원)로 구매하실 수 있습니다.", "🏦 계좌이체로 구매하기"],
-    en: ["All 9 Korean cards (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) and Kakao/Toss/Naver Pay work right now. For overseas-issued cards, use the yellow PayPal (US$5.99) button on the previous page. If payment still fails, you can buy by bank transfer below (₩7,500).", "🏦 Buy by bank transfer"],
-    uz: ["Barcha 9 ta Koreya bank kartalari (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) va Kakao/Toss/Naver Pay darhol ishlaydi. Xorijiy kartalar uchun oldingi sahifadagi sariq PayPal (US$5.99) tugmasidan foydalaning. Muammo davom etsa, pastdagi bank o'tkazmasi (7 500 von) orqali sotib oling.", "🏦 Bank o'tkazmasi orqali sotib olish"],
-    ru: ["Все 9 корейских банковских карт (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) и Kakao/Toss/Naver Pay работают прямо сейчас. Для зарубежных карт используйте жёлтую кнопку PayPal (US$5.99) на предыдущей странице. Если оплата не проходит, купите банковским переводом ниже (7 500 вон).", "🏦 Купить банковским переводом"],
-    vi: ["Tất cả 9 loại thẻ Hàn Quốc (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) và Kakao/Toss/Naver Pay đều thanh toán được ngay. Với thẻ phát hành ở nước ngoài, hãy dùng nút PayPal màu vàng (US$5.99) ở trang trước. Nếu vẫn lỗi, bạn có thể mua bằng chuyển khoản bên dưới (7.500 won).", "🏦 Mua bằng chuyển khoản"],
-    id: ["Semua 9 kartu bank Korea (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) dan Kakao/Toss/Naver Pay langsung aktif. Untuk kartu luar negeri, gunakan tombol PayPal kuning (US$5.99) di halaman sebelumnya. Jika pembayaran tetap gagal, Anda dapat membeli lewat transfer bank di bawah (7.500 won).", "🏦 Beli lewat transfer bank"],
-    ne: ["सबै ९ कोरियन कार्ड (Shinhan, Samsung, KB, Hyundai, Lotte, Woori, Hana, NH, BC) र Kakao/Toss/Naver Pay तुरुन्तै चल्छन्। विदेशी कार्डका लागि अघिल्लो पृष्ठको पहेँलो PayPal (US$5.99) बटन प्रयोग गर्नुहोस्। अझै असफल भए तलको बैंक ट्रान्सफर (७,५०० वन) बाट किन्न सक्नुहुन्छ।", "🏦 बैंक ट्रान्सफरबाट किन्नुहोस्"],
-    zh: ["全部9家韩国银行卡（新韩·三星·国民KB·现代·乐天·友利·韩亚·农协·BC）及 Kakao/Toss/Naver Pay 均可立即支付。海外发行卡请返回上一页使用黄色 PayPal（US$5.99）按钮。如仍无法支付，可通过下方银行转账（7,500韩元）购买。", "🏦 银行转账购买"]
+    ko: ["국내 은행 계좌는 아래 계좌이체(7,500원)로 구매하실 수 있습니다. 해외 발급 카드·PayPal은 이전 화면의 노란 PayPal(US$5.99) 버튼을 이용해 주세요.", "🏦 계좌이체로 구매하기"],
+    en: ["Korean bank account? You can buy by bank transfer below (₩7,500). For overseas-issued cards or PayPal, use the yellow PayPal (US$5.99) button on the previous page.", "🏦 Buy by bank transfer"],
+    uz: ["Koreya bank hisobingiz bormi? Pastdagi bank o'tkazmasi (7 500 von) orqali sotib oling. Xorijiy kartalar yoki PayPal uchun oldingi sahifadagi sariq PayPal (US$5.99) tugmasidan foydalaning.", "🏦 Bank o'tkazmasi orqali sotib olish"],
+    ru: ["Есть корейский банковский счёт? Купите банковским переводом ниже (7 500 вон). Для зарубежных карт или PayPal используйте жёлтую кнопку PayPal (US$5.99) на предыдущей странице.", "🏦 Купить банковским переводом"],
+    vi: ["Có tài khoản ngân hàng Hàn Quốc? Bạn có thể mua bằng chuyển khoản bên dưới (7.500 won). Với thẻ phát hành ở nước ngoài hoặc PayPal, hãy dùng nút PayPal màu vàng (US$5.99) ở trang trước.", "🏦 Mua bằng chuyển khoản"],
+    id: ["Punya rekening bank Korea? Anda dapat membeli lewat transfer bank di bawah (7.500 won). Untuk kartu luar negeri atau PayPal, gunakan tombol PayPal kuning (US$5.99) di halaman sebelumnya.", "🏦 Beli lewat transfer bank"],
+    ne: ["कोरियाली बैंक खाता छ? तलको बैंक ट्रान्सफर (७,५०० वन) बाट किन्न सक्नुहुन्छ। विदेशी कार्ड वा PayPal का लागि अघिल्लो पृष्ठको पहेँलो PayPal (US$5.99) बटन प्रयोग गर्नुहोस्।", "🏦 बैंक ट्रान्सफरबाट किन्नुहोस्"],
+    zh: ["有韩国银行账户吗？可通过下方银行转账（7,500韩元）购买。海外发行卡或 PayPal 请返回上一页使用黄色 PayPal（US$5.99）按钮。", "🏦 银行转账购买"]
   };
   {
     const b = BANK_ALT[lang] || BANK_ALT.en;
