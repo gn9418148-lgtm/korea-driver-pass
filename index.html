@@ -287,7 +287,7 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
       <h3 id="lock-title">🔒 남은 990문제 + 모의고사 + 실기음성 열기</h3>
       <p id="lock-desc">선택 외국어 1종 + 한국어 실전모드 · 아나운서 발음 · 실기 녹음훈련 무제한 (180일 · 단 1회 결제)</p>
 
-      <div class="pack-picker" id="pack-picker-box">
+      <div class="pack-picker" id="pack-picker-box" style="display:none;">
         <div class="pack-label" id="pack-picker-label">🌐 잠금 해제할 언어 선택 (1회 결제 = 선택 언어 1종 + 한국어 포함)</div>
         <div class="pack-pills" id="pack-pills-wrap">
           <button type="button" class="pack-pill active" data-pack="uz" onclick="selectBuyLang('uz')">UZB 우즈벡</button>
@@ -317,7 +317,7 @@ body.trial-compact #latest-bank-note { margin-top:12px; }
       </div>
       <div id="bank-box" style="display:none; background:rgba(255,200,0,0.10); border:1px solid var(--gold); border-radius:10px; padding:14px; font-size:14px; color:#fff; line-height:1.6; margin-bottom:12px;"></div>
 
-      <div style="display:flex; flex-direction:column; gap:10px;">
+      <div id="card-paypal-wrap" style="display:none;">
         <button class="btn-buy" id="btn-price" onclick="requestPay()" style="display:none;">⚡ 180일 패스 시작하기 (₩7,500)</button>
         <button class="code-toggle" id="btn-paypal" onclick="requestPayPal()" style="background:#ffc439;color:#111;font-weight:800;border:none;">🌍 PayPal · Visa / Mastercard (US$5.99)</button>
         <div id="paypal-note" style="font-size:12px;color:var(--sub);text-align:center;margin-top:-4px;"></div>
